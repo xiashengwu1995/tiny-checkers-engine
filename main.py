@@ -1,17 +1,21 @@
 import json,os,urllib.request as R
-D=((1,-1),(1,1),(-1,-1),(-1,1))
-S=[-1]*128;J=[-1]*128
+S=[-1]*128;J=[-1]*128;M=[];K=[]
 for q in range(32):
  r,f=q//4,q%4*2+q//4%2
- for d,(a,b) in enumerate(D):
+ m=(0,0,2,4,7,11,16,0)[r]
+ if 2<=r<=5 and 2<=f<=5:m+=3
+ if f==0 or f==7:m-=1
+ if r==0:m+=8 if f in(2,6)else 4 if f==4 else 0
+ M.append(m);K.append(3*(min(f,7-f)+min(r,7-r))-6)
+ for d in range(4):
+  a=1-d//2*2;b=-1+d%2*2
   x,y=r+a,f+b
   if 0<=x<8 and 0<=y<8:
    z=x*4+(y-x%2)//2;S[q*4+d]=z
    x,y=x+a,y+b
    if 0<=x<8 and 0<=y<8:J[q*4+d]=x*4+(y-x%2)//2
-M=(-1,8,4,8,0,0,0,-1,1,5,5,2,4,7,7,3,6,10,10,7,11,14,14,10,15,16,16,16,0,0,0,-1)
-K=(-6,0,3,-3,0,6,3,-3,0,6,9,3,6,12,9,3,3,9,12,6,3,9,6,0,-3,3,6,0,-3,3,0,-6)
-C=(4026531840,15);T={};N=[0];L=12000;I={}
+C=(4026531840,15);T={};N=[0];L=16000;I={}
+def B(x):return x.bit_length()-1
 class X(Exception):pass
 def _j(q,g,o,t,a,p,z,s):
  d=range(4) if g else range(2) if s==0 else range(2,4);f=0
@@ -27,11 +31,11 @@ def _j(q,g,o,t,a,p,z,s):
 def G(b,w,k,s):
  u=b if s==0 else w;t=w if s==0 else b;o=b|w;c=[];m=u
  while m:
-  x=m&-m;q=x.bit_length()-1;m^=x;_j(q,k>>q&1,o,t,0,(q,),c,s)
+  q=B(m&-m);m&=m-1;_j(q,k>>q&1,o,t,0,(q,),c,s)
  if c:return c
  v=[];m=u
  while m:
-  x=m&-m;q=x.bit_length()-1;m^=x;g=k>>q&1
+  q=B(m&-m);m&=m-1;g=k>>q&1
   for d in range(4) if g else range(2) if s==0 else range(2,4):
    y=S[q*4+d]
    if y>=0 and not o>>y&1:v.append(((q,y),0,not g and C[s]>>y&1))
@@ -46,12 +50,12 @@ def P(b,w,k,s,v):
 def V(b,w,k,s):
  m=p=0;x=b
  while x:
-  y=x&-x;q=y.bit_length()-1;x^=y
+  q=B(x&-x);x&=x-1
   if k>>q&1:m+=130;p+=K[q]
   else:m+=100;p+=M[q]
  x=w
  while x:
-  y=x&-x;q=y.bit_length()-1;x^=y
+  q=B(x&-x);x&=x-1
   if k>>q&1:m-=130;p-=K[31-q]
   else:m-=100;p-=M[31-q]
  v=m+p+int(m*(24-(b|w).bit_count())/96)
@@ -59,7 +63,7 @@ def V(b,w,k,s):
 def U(b,w,k,s,v):
  a=v[1];t=k&(w if s==0 else b);z=0
  while a:
-  y=a&-a;q=y.bit_length()-1;a^=y;z+=130 if t>>q&1 else 100
+  q=B(a&-a);a&=a-1;z+=130 if t>>q&1 else 100
  return z+30*v[2]
 def Z(b,w,k,s,a,be,p,q):
  N[0]+=1
